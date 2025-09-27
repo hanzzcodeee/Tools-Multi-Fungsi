@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tools Multi Fungsi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #222;
+      --primary: #4682b4;
+      --primary-dark: #1a5276;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(0,0,0,.08);
+      --low: #22c55e;
+      --medium: #f59e0b;
+      --high: #ef4444;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --primary: #60a5fa;
+        --primary-dark: #3b82f6;
+        --low: #16a34a;
+        --medium: #d97706;
+        --high: #dc2626;
+      }
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin-bottom: .25rem;
+      letter-spacing: -.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 i {
+      color: var(--primary);
+      font-size: 1.1em;
+    }
+    p.sub {
+      font-size: .95rem;
+      opacity: .7;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+    }
+    select, input, button, textarea {
+      width: 100%;
+      padding: .85rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid rgba(0,0,0,.1);
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 1rem;
+      transition: border .2s, box-shadow .2s;
+    }
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(70,130,180,.25);
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button:hover {
+      background: var(--primary-dark);
+    }
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(0,0,0,.1);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 1.5rem auto;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .result {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .result-item {
+      flex: 1 1 180px;
+      max-width: 220px;
+      text-align: center;
+    }
+    .result-item img, .result-item video {
+      width: 100%;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 0.5rem;
+    }
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: .5rem;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: .6rem 1.2rem;
+      border-radius: 999px;
+      font-size: .85rem;
+      text-decoration: none;
+      font-weight: 600;
+      transition: background .3s;
+    }
+    .download-btn:hover {
+      background: var(--primary);
+    }
+    .copyright {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      opacity: 0.6;
+      text-align: center;
+    }
+    .success-message {
+      color: #22c55e;
+      text-align: center;
+      margin: 1rem 0;
+      font-weight: 600;
+    }
+    /* Ikon untuk kategori */
+    .category-icon {
+      margin-right: 8px;
+      width: 16px;
+      text-align: center;
+    }
+    /* Ikon untuk hasil */
+    .result-icon {
+      margin-right: 5px;
+    }
+    /* Styling untuk analisis pesan */
+    .analysis-result {
+      width: 100%;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      margin-top: 1rem;
+    }
+    .urgency-low {
+      background: rgba(34, 197, 94, 0.1);
+      border-left: 4px solid var(--low);
+    }
+    .urgency-medium {
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 4px solid var(--medium);
+    }
+    .urgency-high {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid var(--high);
+    }
+    .urgency-badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .badge-low {
+      background: var(--low);
+      color: white;
+    }
+    .badge-medium {
+      background: var(--medium);
+      color: white;
+    }
+    .badge-high {
+      background: var(--high);
+      color: white;
+    }
+    .analysis-content {
+      line-height: 1.6;
+    }
+    .formatted-output {
+      width: 100%;
+    }
+    .formatted-output h3 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    .formatted-output p {
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    .skiplink-result {
+      text-align: center;
+      padding: 1rem;
+      background: rgba(70, 130, 180, 0.1);
+      border-radius: var(--radius);
+    }
+    .skiplink-result a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skiplink-result a:hover {
+      text-decoration: underline;
+    }
+    .nik-error {
+      color: #ef4444;
+      font-size: 0.85rem;
+      margin-top: -0.5rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1><i class="fas fa-tools"></i> Tools Multi Fungsi</h1>
+  <p class="sub">Alat serbaguna untuk kebutuhan anda</p>
+
+  <div class="card">
+    <select id="feature" onchange="toggleInputs()">
+      <option value="">Pilih Fitur…</option>
+      <optgroup label="AI Image">
+        <option value="flux"><i class="fas fa-palette"></i> Flux</option>
+        <option value="stabilityai"><i class="fas fa-robot"></i> StabilityAI</option>
+        <option value="stable-diffusion"><i class="fas fa-magic"></i> Stable Diffusion</option>
+        <option value="faceswap"><i class="fas fa-user-friends"></i> Face Swap</option>
+        <option value="magicstudio"><i class="fas fa-hat-wizard"></i> Magic Studio</option>
+        <option value="text2img"><i class="fas fa-font"></i> Text to Image</option>
+      </optgroup>
+      <optgroup label="AI Video">
+        <option value="texttovideo"><i class="fas fa-film"></i> Text to Video</option>
+      </optgroup>
+      <optgroup label="ARTIFICIAL INTELLIGENCE">
+        <option value="ai-gpt4"><i class="fas fa-brain"></i> AI GPT</option>
+        <option value="gemini"><i class="fas fa-robot"></i> AI Gemini</option>
+      </optgroup>
+      <optgroup label="AI Tools">
+        <option value="describeimage"><i class="fas fa-eye"></i> Describe Image</option>
+        <option value="nik-checker"><i class="fas fa-id-card"></i> NIK Checker</option>
+        <option value="analisis-pesan"><i class="fas fa-heart"></i> Analisis Pesan Pasangan</option>
+      </optgroup>
+      <optgroup label="Downloader">
+        <option value="skiplink"><i class="fas fa-download"></i> Skip Link</option>
+      </optgroup>
+      <optgroup label="Maker">
+        <option value="figure"><i class="fas fa-user-circle"></i> Figure Maker</option>
+        <option value="yapping"><i class="fas fa-comment-dots"></i> Yapping</option>
+        <option value="fakechatfb"><i class="fab fa-facebook"></i> Fake Chat FB</option>
+        <option value="logomaker"><i class="fas fa-pen-fancy"></i> Logo Maker</option>
+        <option value="iqc"><i class="fas fa-certificate"></i> IQC Maker</option>
+        <option value="brat"><i class="fas fa-gem"></i> Brat Maker</option>
+        <option value="self-reminder"><i class="fas fa-bell"></i> Self Reminder</option>
+        <option value="ttp"><i class="fas fa-text-height"></i> TTP Maker</option>
+        <option value="writetext"><i class="fas fa-pencil-alt"></i> Write Text</option>
+        <option value="royaltext"><i class="fas fa-crown"></i> Royal Text</option>
+        <option value="sandsummer"><i class="fas fa-sun"></i> Sand Summer</option>
+        <option value="glitchtext"><i class="fas fa-bolt"></i> Glitch Text</option>
+        <option value="neonglitch"><i class="fas fa-lightbulb"></i> Neon Glitch</option>
+        <option value="pixelglitch"><i class="fas fa-th"></i> Pixel Glitch</option>
+        <option value="advancedglow"><i class="fas fa-star"></i> Advanced Glow</option>
+        <option value="makingneon"><i class="fas fa-lightbulb"></i> Making Neon</option>
+        <option value="attp"><i class="fas fa-font"></i> ATTP Maker</option>
+        <option value="deletingtext"><i class="fas fa-eraser"></i> Deleting Text</option>
+        <option value="qc"><i class="fas fa-quote-right"></i> QC Maker</option>
+      </optgroup>
+    </select>
+
+    <div id="dynamic-inputs"></div>
+    <div id="nik-error" class="nik-error">
+      <i class="fas fa-exclamation-circle"></i> NIK harus 16 digit angka!
+    </div>
+
+    <button onclick="generate()"><i class="fas fa-cogs"></i> Proses</button>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <div class="copyright">
+  Tools Multi Fungsi I Hanzzcodee
+  </div>
+
+  <script>
+    const apiMap = {
+      flux: 'https://api.siputzx.my.id/api/ai/flux',
+      stabilityai: 'https://api.siputzx.my.id/api/ai/stabilityai',
+      'stable-diffusion': 'https://api.siputzx.my.id/api/ai/stable-diffusion',
+      faceswap: 'https://api.siputzx.my.id/api/imgedit/faceswap',
+      magicstudio: 'https://api.siputzx.my.id/api/ai/magicstudio',
+      text2img: 'https://api.sxtream.xyz/ai/text2img',
+      describeimage: 'https://api.sxtream.xyz/ai/describe-image',
+      texttovideo: 'https://api.sxtream.xyz/ai/texttovideo',
+      'nik-checker': 'https://api.siputzx.my.id/api/tools/nik-checker',
+      skiplink: 'https://api.sxtream.xyz/api/tools/skiplink',
+      figure: 'https://api.sxtream.xyz/maker/figure',
+      yapping: 'https://api.sxtream.xyz/maker/yapping',
+      fakechatfb: 'https://api.sxtream.xyz/maker/fake-chat-fb',
+      logomaker: 'https://api.sxtream.xyz/maker/logomaker',
+      iqc: 'https://api.sxtream.xyz/maker/iqc',
+      brat: 'https://api.sxtream.xyz/maker/brat',
+      'self-reminder': 'https://api.sxtream.xyz/maker/self-reminder',
+      ttp: 'https://api.sxtream.xyz/maker/ttp',
+      writetext: 'https://api.sxtream.xyz/maker/writetext',
+      royaltext: 'https://api.sxtream.xyz/maker/royaltext',
+      sandsummer: 'https://api.sxtream.xyz/maker/sandsummer',
+      glitchtext: 'https://api.sxtream.xyz/maker/glitchtext',
+      neonglitch: 'https://api.sxtream.xyz/maker/neonglitch',
+      pixelglitch: 'https://api.sxtream.xyz/maker/pixelglitch',
+      advancedglow: 'https://api.sxtream.xyz/maker/advancedglow',
+      makingneon: 'https://api.sxtream.xyz/maker/makingneon',
+      attp: 'https://api.sxtream.xyz/maker/attp',
+      deletingtext: 'https://api.sxtream.xyz/maker/deletingtext',
+      qc: 'https://api.sxtream.xyz/maker/qc',
+      'analisis-pesan': 'https://api.sxtream.xyz/ai/ai-gpt4',
+      'ai-gpt4': 'https://api.sxtream.xyz/ai/ai-gpt4',
+      'gemini': 'https://api.sxtream.xyz/ai/gemini'
+    };
+
+    const inputMap = {
+      'flux': [{ id: 'prompt', paramName: 'prompt', placeholder: 'Prompt...' }],
+      'stabilityai': [{ id: 'prompt', paramName: 'prompt', placeholder: 'Prompt...' }],
+      'stable-diffusion': [{ id: 'prompt', paramName: 'prompt', placeholder: 'Prompt...' }],
+      'faceswap': [
+        { id: 'image1', paramName: 'image1', placeholder: 'URL Gambar 1', required: true },
+        { id: 'image2', paramName: 'image2', placeholder: 'URL Gambar 2', required: true }
+      ],
+      'magicstudio': [{ id: 'prompt', paramName: 'prompt', placeholder: 'Prompt...', required: true }],
+      'text2img': [{ id: 'prompt', paramName: 'prompt', placeholder: 'Prompt...', required: true }],
+      'texttovideo': [{ id: 'prompt', paramName: 'prompt', placeholder: 'Prompt...', required: true }],
+      'describeimage': [
+        { id: 'imageUrl', paramName: 'imageUrl', placeholder: 'URL Gambar...', required: true },
+        { id: 'prompt', paramName: 'prompt', placeholder: 'Prompt (Opsional)...' }
+      ],
+      'nik-checker': [{ 
+        id: 'nik', 
+        paramName: 'nik', 
+        placeholder: 'Masukkan 16 digit NIK', 
+        required: true, 
+        pattern: /^\d{16}$/, 
+        patternError: 'NIK harus 16 digit angka!' 
+      }],
+      'skiplink': [{ id: 'url', paramName: 'url', placeholder: 'URL yang ingin dilewati...', required: true }],
+      'figure': [{ id: 'url', paramName: 'url', placeholder: 'URL gambar...', required: true }],
+      'yapping': [{ id: 'name', paramName: 'name', placeholder: 'Nama...' }],
+      'fakechatfb': [
+        { id: 'name', paramName: 'name', placeholder: 'Nama...', required: true },
+        { id: 'comment', paramName: 'comment', placeholder: 'Komentar...', required: true },
+        { id: 'profileUrl', paramName: 'profileUrl', placeholder: 'URL Profil...' }
+      ],
+      'logomaker': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'iqc': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'brat': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'self-reminder': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'ttp': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'writetext': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'royaltext': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'sandsummer': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'glitchtext': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'neonglitch': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'pixelglitch': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'advancedglow': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'makingneon': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'attp': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'deletingtext': [{ id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }],
+      'qc': [
+        { id: 'name', paramName: 'name', placeholder: 'Nama...', required: true },
+        { id: 'text', paramName: 'text', placeholder: 'Teks...', required: true }
+      ],
+      'analisis-pesan': [
+        { 
+          id: 'text', 
+          paramName: 'query', 
+          placeholder: 'Masukkan pesan yang ingin dianalisis...', 
+          required: true,
+          type: 'textarea'
+        }
+      ],
+      'ai-gpt4': [
+        { 
+          id: 'text', 
+          paramName: 'query', 
+          placeholder: 'Masukkan pertanyaan untuk GPT...', 
+          required: true,
+          type: 'textarea'
+        }
+      ],
+      'gemini': [
+        { 
+          id: 'text', 
+          paramName: 'query', 
+          placeholder: 'Masukkan pertanyaan untuk Gemini...', 
+          required: true,
+          type: 'textarea'
+        }
+      ]
+    };
+
+    function toggleInputs() {
+      const feature = document.getElementById('feature').value;
+      const container = document.getElementById('dynamic-inputs');
+      const errorDiv = document.getElementById('nik-error');
+      
+      container.innerHTML = '';
+      errorDiv.style.display = 'none';
+      
+      const rules = inputMap[feature];
+      if (!rules) {
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.id = 'prompt'; inp.placeholder = 'Masukkan input';
+        container.appendChild(inp); 
+        return;
+      }
+      
+      rules.forEach(rule => {
+        if (rule.type === 'textarea') {
+          const ta = document.createElement('textarea');
+          ta.id = rule.id;
+          ta.placeholder = rule.placeholder;
+          container.appendChild(ta);
+        } else if (rule.type === 'select') {
+          const s = document.createElement('select'); s.id = rule.id;
+          rule.options.forEach(o => { const opt = document.createElement('option'); opt.value = o; opt.textContent = o; s.appendChild(opt); });
+          container.appendChild(s);
+        } else {
+          const i = document.createElement('input');
+          i.type = 'text'; i.id = rule.id; i.placeholder = rule.placeholder;
+          
+          // Tambahkan validasi real-time untuk NIK Checker
+          if (feature === 'nik-checker' && rule.id === 'nik') {
+            i.addEventListener('input', function() {
+              const errorDiv = document.getElementById('nik-error');
+              if (this.value.length > 0 && !/^\d{16}$/.test(this.value)) {
+                errorDiv.style.display = 'block';
+              } else {
+                errorDiv.style.display = 'none';
+              }
+            });
+          }
+          
+          container.appendChild(i);
+        }
+      });
+    }
+
+    function validateInputs(feature, params) {
+      const rules = inputMap[feature];
+      if (!rules) return !!(params.prompt && params.prompt.trim());
+      
+      for (const r of rules) {
+        const v = params[r.id];
+        if (r.required && (!v || !v.trim())) { 
+          alert(`Input '${r.placeholder}' tidak boleh kosong!`); 
+          return false; 
+        }
+        if (r.pattern && !r.pattern.test(v)) { 
+          alert(r.patternError || `Input '${r.placeholder}' tidak valid!`); 
+          return false; 
+        }
+      }
+      return true;
+    }
+
+    function createDownload(url, filename = 'download_' + Date.now()) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function formatAnalysisResult(fullResult) {
+      const parts = fullResult.split('|');
+      let daruratLevel = 'rendah';
+      let analysisText = fullResult;
+
+      if (parts.length > 1) {
+          const levelPart = parts[0].trim().toLowerCase();
+          if (levelPart.includes('tingkat darurat: rendah')) {
+              daruratLevel = 'rendah';
+          } else if (levelPart.includes('tingkat darurat: sedang')) {
+              daruratLevel = 'sedang';
+          } else if (levelPart.includes('tingkat darurat: tinggi')) {
+              daruratLevel = 'tinggi';
+          }
+          analysisText = parts.slice(1).join('|').trim();
+      } else {
+          // Logika fallback jika format tidak sesuai
+          if (fullResult.toLowerCase().includes('tinggi') || fullResult.toLowerCase().includes('darurat tinggi')) {
+              daruratLevel = 'tinggi';
+          } else if (fullResult.toLowerCase().includes('sedang') || fullResult.toLowerCase().includes('darurat sedang')) {
+              daruratLevel = 'sedang';
+          }
+          analysisText = fullResult;
+      }
+
+      return { daruratLevel, analysisText };
+    }
+
+    async function generate() {
+      const feature = document.getElementById('feature').value;
+      const resultDiv = document.getElementById('result');
+      const btn = document.querySelector('button');
+      
+      if (!feature) { 
+        alert('Pilih fitur dulu!'); 
+        return; 
+      }
+      
+      let params = {};
+      document.querySelectorAll('#dynamic-inputs input, #dynamic-inputs select, #dynamic-inputs textarea').forEach(el => params[el.id] = el.value);
+      
+      if (!validateInputs(feature, params)) return;
+      
+      let url = apiMap[feature];
+      
+      // Khusus untuk analisis pesan, kita perlu mengubah query
+      if (feature === 'analisis-pesan') {
+        const query = `Analisis pesan dari sudut pandang pasangan atau pacar. Berikan penilaian tingkat darurat: 'Rendah', 'Sedang', atau 'Tinggi'. Berikan analisis dan saran secara langsung dan ringkas. Jangan gunakan format JSON, Markdown, atau kode lainnya. Mulai responsmu dengan "Tingkat Darurat: [TINGKAT_DARURAT]|" lalu disusul analisis. Berikut pesannya: "${params.text}"`;
+        params.query = query;
+      }
+      
+      // Untuk AI GPT-4 dan Gemini, gunakan parameter yang benar
+      if (['ai-gpt4', 'gemini'].includes(feature)) {
+        params.query = params.text;
+      }
+      
+      url += '?' + new URLSearchParams(Object.entries(params)).toString();
+      
+      resultDiv.innerHTML = '<div class="loader"></div><p>Loading...</p>';
+      btn.disabled = true;
+      
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        
+        const ct = res.headers.get('Content-Type') || '';
+        let content = '', mediaUrls = [];
+        
+        if (ct.startsWith('image/') || ct.startsWith('video/')) {
+          // Untuk konten langsung (image/video), tampilkan preview dengan tombol download
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const extension = ct.includes('jpeg') ? 'jpg' : 
+                           ct.includes('png') ? 'png' : 
+                           ct.includes('gif') ? 'gif' : 
+                           ct.includes('mp4') ? 'mp4' : 
+                           ct.includes('webm') ? 'webm' : 'file';
+          
+          content = '<div class="success-message"><i class="fas fa-check-circle"></i> Berhasil dibuat!</div>';
+          
+          // Tampilkan preview dengan tombol download
+          if (ct.startsWith('image/')) {
+            content += `
+              <div class="result-item">
+                <img src="${blobUrl}" alt="Preview">
+                <a class="download-btn" href="#" onclick="createDownload('${blobUrl}', 'hasil_${Date.now()}.${extension}');return false;">
+                  <i class="fas fa-download"></i> Download Gambar
+                </a>
+              </div>
+            `;
+          } else if (ct.startsWith('video/')) {
+            content += `
+              <div class="result-item">
+                <video src="${blobUrl}" controls autoplay loop muted></video>
+                <a class="download-btn" href="#" onclick="createDownload('${blobUrl}', 'hasil_${Date.now()}.${extension}');return false;">
+                  <i class="fas fa-download"></i> Download Video
+                </a>
+              </div>
+            `;
+          }
+        }
+        else if (ct.startsWith('application/json')) {
+          const d = await res.json();
+          
+          // Khusus untuk analisis pesan
+          if (feature === 'analisis-pesan') {
+            const fullResult = d.result;
+            const { daruratLevel, analysisText } = formatAnalysisResult(fullResult);
+            
+            let urgencyClass, badgeClass, urgencyText;
+            switch(daruratLevel) {
+              case 'tinggi':
+                urgencyClass = 'urgency-high';
+                badgeClass = 'badge-high';
+                urgencyText = 'Tinggi';
+                break;
+              case 'sedang':
+                urgencyClass = 'urgency-medium';
+                badgeClass = 'badge-medium';
+                urgencyText = 'Sedang';
+                break;
+              default:
+                urgencyClass = 'urgency-low';
+                badgeClass = 'badge-low';
+                urgencyText = 'Rendah';
+            }
+            
+            content = `
+              <div class="analysis-result ${urgencyClass}">
+                <div class="urgency-badge ${badgeClass}">
+                  <i class="fas fa-exclamation-triangle"></i> Tingkat Darurat: ${urgencyText}
+                </div>
+                <div class="analysis-content">
+                  ${analysisText.replace(/\n/g, '<br>')}
+                </div>
+              </div>
+            `;
+          }
+          // Handle response untuk AI GPT-4 dan Gemini dengan benar
+          else if (['ai-gpt4', 'gemini'].includes(feature)) {
+            const resultText = d.result || d.data || d.message || 'Tidak ada respons';
+            content = `
+              <div class="analysis-result urgency-low">
+                <div class="urgency-badge badge-low">
+                  <i class="fas fa-robot"></i> ${feature === 'ai-gpt4' ? 'GPT' : 'Gemini'}
+                </div>
+                <div class="analysis-content">
+                  ${resultText.replace(/\n/g, '<br>')}
+                </div>
+              </div>
+            `;
+          }
+          else if (d.result && typeof d.result === 'string') mediaUrls.push(d.result);
+          else if (d.data && typeof d.data === 'string') mediaUrls.push(d.data);
+          else if (d.imageUrl) mediaUrls.push(d.imageUrl);
+          else if (d.image) mediaUrls.push(d.image);
+          else if (d.result && d.result.posts && Array.isArray(d.result.posts)) mediaUrls = d.result.posts.map(p => p.imgSrc);
+          else if (d.result && Array.isArray(d.result)) mediaUrls = d.result.map(p => p.imgSrc || p.url);
+          else content = `<pre><code>${JSON.stringify(d, null, 2)}</code></pre>`;
+          
+          // Perbaikan untuk NIK Checker - handle struktur data yang benar
+          if (feature === 'nik-checker') {
+            if (d.data && d.data.data) {
+              const nd = d.data.data;
+              content = `<div class="formatted-output"><h3><i class="fas fa-id-card"></i> Data NIK</h3>
+                <p><strong><i class="fas fa-user"></i> Nama:</strong> ${nd.nama || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-id-badge"></i> NIK:</strong> ${d.data.nik || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-venus-mars"></i> Jenis Kelamin:</strong> ${nd.kelamin || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-birthday-cake"></i> TTL:</strong> ${nd.tempat_lahir || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-user-clock"></i> Usia:</strong> ${nd.usia || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-map-marker-alt"></i> Provinsi:</strong> ${nd.provinsi || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-map"></i> Kabupaten:</strong> ${nd.kabupaten || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-map-pin"></i> Kecamatan:</strong> ${nd.kecamatan || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-home"></i> Kelurahan:</strong> ${nd.kelurahan || 'Tidak ditemukan'}</p>
+                <p><strong><i class="fas fa-address-card"></i> Alamat:</strong> ${nd.alamat || 'Tidak ditemukan'}</p></div>`;
+            } else if (d.message) {
+              content = `<p style="color:#ff6347"><i class="fas fa-exclamation-triangle"></i> ${d.message}</p>`;
+            } else {
+              content = `<p style="color:#ff6347"><i class="fas fa-exclamation-triangle"></i> Data NIK tidak ditemukan atau format tidak valid.</p>`;
+            }
+          } else if (feature === 'skiplink' && d.result) {
+            content = `<p class="skiplink-result"><i class="fas fa-link"></i> Link Berhasil Dilewati: <a href="${d.result}" target="_blank">${d.result}</a></p>`;
+          }
+          
+          if (mediaUrls.length && !['analisis-pesan', 'ai-gpt4', 'gemini', 'nik-checker'].includes(feature)) {
+            content = '<div class="success-message"><i class="fas fa-check-circle"></i> Berhasil dibuat!</div>';
+            mediaUrls.forEach((url, index) => {
+              const isVid = url.match(/\.(mp4|webm|ogv)$/i) || feature === 'texttovideo';
+              const extension = isVid ? 'mp4' : 'jpg';
+              const tag = isVid ? `<video src="${url}" controls autoplay loop muted></video>` : `<img src="${url}" alt="hasil">`;
+              content += `
+                <div class="result-item">
+                  ${tag}
+                  <a class="download-btn" href="#" onclick="createDownload('${url}', 'hasil_${Date.now()}_${index}.${extension}');return false;">
+                    <i class="fas fa-download"></i> Download ${isVid ? 'Video' : 'Gambar'}
+                  </a>
+                </div>
+              `;
+            });
+          }
+        } else {
+          content = `<pre><code>${await res.text()}</code></pre>`;
+        }
+        
+        if (!content) content = `<p style="color:#ff6347"><i class="fas fa-exclamation-triangle"></i> Tidak ada hasil yang ditemukan.</p>`;
+        resultDiv.innerHTML = content;
+      } catch (err) {
+        resultDiv.innerHTML = `<p style="color:#ff6347"><i class="fas fa-exclamation-triangle"></i> ${err.message}</p>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    toggleInputs();
+  </script>
+</body>
+</html>
